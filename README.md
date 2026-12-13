@@ -4,7 +4,8 @@ A real-time data engineering pipeline that fetches live financial headlines, run
 
 ## Architecture
 
-NewsAPI → Producer → Kafka (KRaft) → Consumer → FinBERT → JSON Storage → Dashboard
+- **Local dashboard path:** NewsAPI → FinBERT → JSON snapshot → HTML dashboard.
+- **Kafka experiment:** NewsAPI → Producer → Kafka → Consumer → FinBERT → terminal output.
 
 ## Tech Stack
 
@@ -15,8 +16,8 @@ NewsAPI → Producer → Kafka (KRaft) → Consumer → FinBERT → JSON Storage
 | Orchestration | schedule | Lightweight hourly pipeline automation |
 | Storage | JSON with timestamps | Structured, queryable output artifacts |
 | Observability | Python logging | Persistent logs for monitoring and debugging |
-| Dashboard | Python HTTP server + HTML | Live visualization of sentiment results |
-| Message Queue | Apache Kafka 4.2 (KRaft) | Decoupled producer/consumer pipeline |
+| Dashboard | Python HTTP server + HTML | Local visualization of the saved sentiment snapshot |
+| Message Queue | Kafka with ZooKeeper | Decoupled producer and consumer experiment |
 
 ## Why FinBERT over general sentiment models?
 
@@ -35,7 +36,7 @@ General sentiment models (VADER, TextBlob) are trained on social media and revie
     │   └── results.json     # Sentiment output artifacts
     ├── logs/
     │   └── pulsede.log      # Pipeline execution logs
-    ├── .env                 # API keys (never committed)
+    ├── .env                 # Local configuration
     └── requirements.txt
 
 ## How to Run
@@ -74,6 +75,6 @@ python -m src.dashboard
 ## Key Engineering Decisions
 
 - **Error handling at every external call** : network failures return empty lists, pipeline continues
-- **Secrets never committed**: .env excluded via .gitignore
+- **Configuration**: provide `NEWS_API_KEY` locally. Kafka uses `KAFKA_BROKER` and `KAFKA_TOPIC`.
 - **Dual logging**: stdout for development, file for production monitoring
 - **Modular design**: ingest, analyze, store, visualize are fully separated functions

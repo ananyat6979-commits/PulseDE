@@ -3,6 +3,9 @@ from transformers import pipeline
 from config.settings import NEWS_API_KEY
 import logging
 import sys
+from pathlib import Path
+
+Path("logs").mkdir(exist_ok=True)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,8 +20,12 @@ logger = logging.getLogger(__name__)
 def fetch_headlines():
     try:
         logger.info("Fetching headlines from NewsAPI...")
-        url = f"https://newsapi.org/v2/everything?q=stock+market&apiKey={NEWS_API_KEY}"
-        response = requests.get(url, timeout=10)
+        response = requests.get(
+            "https://newsapi.org/v2/everything",
+            params={"q": "stock market"},
+            headers={"X-Api-Key": NEWS_API_KEY},
+            timeout=10,
+        )
         response.raise_for_status()
         articles = response.json().get("articles", [])
         logger.info(f"Fetched {len(articles)} articles successfully")
@@ -61,7 +68,8 @@ def save_results(headlines, results):
             "confidence": round(result["score"] * 100, 2)
         })
     
-    with open("data/results.json", "w") as f:
+    Path("data").mkdir(exist_ok=True)
+    with open("data/results.json", "w", encoding="utf-8") as f:
         json.dump(output, f, indent=4)
     
     print("\nResults saved to data/results.json")
