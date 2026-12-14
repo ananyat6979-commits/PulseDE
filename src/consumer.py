@@ -2,13 +2,14 @@ from kafka import KafkaConsumer
 from transformers import pipeline
 import json
 import logging
+from config.settings import KAFKA_BROKER, KAFKA_TOPIC
 
 logger = logging.getLogger(__name__)
 
 def consume_and_analyze():
     consumer = KafkaConsumer(
-        "market_feed",
-        bootstrap_servers='localhost:9092',
+        KAFKA_TOPIC,
+        bootstrap_servers=KAFKA_BROKER,
         auto_offset_reset='earliest',
         value_deserializer=lambda m: json.loads(m.decode('utf-8'))
     )
