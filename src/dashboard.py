@@ -1,7 +1,8 @@
 import json
 import http.server
 import socketserver
-import os
+from functools import partial
+from html import escape
 
 HTML = """
 <!DOCTYPE html>
@@ -39,26 +40,27 @@ CARD = """
 """
 
 def build_dashboard():
-    with open("data/results.json") as f:
+    with open("data/results.json", encoding="utf-8") as f:
         results = json.load(f)
     
     emojis = {"positive": "[+]", "negative": "[-]", "neutral": "[~]"}
     cards = ""
     for r in results:
+        sentiment = r["sentiment"] if r["sentiment"] in emojis else "neutral"
         cards += CARD.format(
-            sentiment=r["sentiment"],
-            emoji=emojis.get(r["sentiment"], ""),
-            headline=r["headline"],
-            confidence=r["confidence"],
-            timestamp=r["timestamp"]
+            sentiment=sentiment,
+            emoji=emojis[sentiment],
+            headline=escape(str(r["headline"])),
+            confidence=escape(str(r["confidence"])),
+            timestamp=escape(str(r["timestamp"]))
         )
     
     with open("data/dashboard.html", "w", encoding="utf-8") as f:
         f.write(HTML.format(cards=cards))
     
-    print("Dashboard built. Opening on http://localhost:8080")
-    os.chdir("data")
-    with socketserver.TCPServer(("", 8080), http.server.SimpleHTTPRequestHandler) as httpd:
+    print("Dashboard built. Open http://127.0.0.1:8080/dashboard.html")
+    handler = partial(http.server.SimpleHTTPRequestHandler, directory="data")
+    with socketserver.TCPServer(("127.0.0.1", 8080), handler) as httpd:
         httpd.serve_forever()
 
 if __name__ == "__main__":
