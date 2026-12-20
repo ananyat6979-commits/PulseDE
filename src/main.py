@@ -1,9 +1,12 @@
-import requests
-from transformers import pipeline
-from config.settings import NEWS_API_KEY
 import logging
 import sys
+from functools import lru_cache
 from pathlib import Path
+
+import requests
+from transformers import pipeline
+
+from config.settings import NEWS_API_KEY
 
 Path("logs").mkdir(exist_ok=True)
 
@@ -40,14 +43,18 @@ def fetch_headlines():
         logger.error(f"Unexpected error fetching headlines: {e}")
         return []
 
+@lru_cache(maxsize=1)
+def _sentiment_pipeline():
+    return pipeline("text-classification", model="ProsusAI/finbert")
+
+
 def analyze_sentiment(headlines):
     if not headlines:
         logger.warning("No headlines to analyze, skipping sentiment analysis")
         return []
     try:
         logger.info("Running FinBERT sentiment analysis...")
-        sentiment_pipeline = pipeline("text-classification", model="ProsusAI/finbert")
-        results = sentiment_pipeline(headlines)
+        results = _sentiment_pipeline()(headlines)
         for headline, result in zip(headlines, results):
             logger.info(f"Sentiment: {result['label']} ({round(result['score'] * 100, 2)}%) - {headline[:60]}...")
         return results
@@ -67,6 +74,10 @@ def save_results(headlines, results):
             "sentiment": result["label"],
             "confidence": round(result["score"] * 100, 2)
         })
+
+    if not output:
+        logger.warning("No sentiment results produced. Keeping the existing snapshot.")
+        return
     
     Path("data").mkdir(exist_ok=True)
     with open("data/results.json", "w", encoding="utf-8") as f:
