@@ -1,5 +1,7 @@
 # PulseDE: Real-Time Market Intelligence Pipeline
 
+This is the first version. [PulseDE-V2](https://github.com/ananyat6979-commits/PulseDE-V2) replaces it.
+
 A real-time data engineering pipeline that fetches live financial headlines, runs them through a FinBERT NLP model for sentiment analysis, persists structured results, and serves a live dashboard.
 
 ## Architecture
@@ -78,3 +80,7 @@ python -m src.dashboard
 - **Configuration**: provide `NEWS_API_KEY` locally. Kafka uses `KAFKA_BROKER` and `KAFKA_TOPIC`.
 - **Dual logging**: stdout for development, file for production monitoring
 - **Modular design**: ingest, analyze, store, visualize are fully separated functions
+
+## License
+
+Code: MIT, see [LICENSE](LICENSE). The NewsAPI headlines and the FinBERT model stay under their own terms.
